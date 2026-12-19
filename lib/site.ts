@@ -1,6 +1,6 @@
 /** Single source of truth for the URLs and copy repeated across sections. */
 
-export const SITE_URL = 'https://letterboxd-card.vercel.app'
+export const SITE_URL = 'https://letterboxd.akrishnasrikar.dev'
 export const REPO_URL = 'https://github.com/AKRISHNASRIKAR/letterboxd-card-backend'
 
 export const REPO_LINKS = [

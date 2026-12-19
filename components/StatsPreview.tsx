@@ -1,6 +1,6 @@
 'use client'
 
-import type { LetterboxdStats } from '@/types/letterboxd'
+import type { CountField, LetterboxdStats } from '@/types/letterboxd'
 
 interface StatsPreviewProps {
   stats: LetterboxdStats
@@ -19,13 +19,16 @@ const STAT_ITEMS = (profile: LetterboxdStats) => {
     : partial
       ? `At least ${s.thisYear.toLocaleString()} distinct films in ${info.year}; the RSS feed is incomplete`
       : `${s.thisYear.toLocaleString()} films in ${info.year}`
-  return [
-    { label: 'Films',     value: fmt(s.totalFilms), title: s.totalFilms.toLocaleString() },
+  // Counts Letterboxd withheld are hidden rather than shown as 0.
+  const missing = new Set<CountField>(profile.unavailable ?? [])
+  const items: { label: string; value: string; title: string; field?: CountField }[] = [
+    { label: 'Films',     value: fmt(s.totalFilms), title: s.totalFilms.toLocaleString(), field: 'totalFilms' },
     { label: 'This year', value: yearValue, title: yearTitle },
-    { label: 'Lists',     value: fmt(s.lists),      title: s.lists.toLocaleString()      },
-    { label: 'Following', value: fmt(s.following),  title: s.following.toLocaleString()  },
-    { label: 'Followers', value: fmt(s.followers),  title: s.followers.toLocaleString()  },
+    { label: 'Lists',     value: fmt(s.lists),      title: s.lists.toLocaleString(),      field: 'lists'      },
+    { label: 'Following', value: fmt(s.following),  title: s.following.toLocaleString(),  field: 'following'  },
+    { label: 'Followers', value: fmt(s.followers),  title: s.followers.toLocaleString(),  field: 'followers'  },
   ]
+  return items.filter(item => !item.field || !missing.has(item.field))
 }
 
 /**
@@ -37,6 +40,7 @@ const STAT_ITEMS = (profile: LetterboxdStats) => {
  * component but never imported it.
  */
 export function StatsPreview({ stats }: StatsPreviewProps) {
+  const statItems = STAT_ITEMS(stats)
   const initials = (stats.displayName || stats.username)
     .split(' ')
     .slice(0, 2)
@@ -85,8 +89,11 @@ export function StatsPreview({ stats }: StatsPreviewProps) {
       </div>
 
       {/* ── stats grid ── */}
-      <dl className="grid grid-cols-5 gap-px bg-[color:var(--border)]">
-        {STAT_ITEMS(stats).map(item => (
+      <dl
+        className="grid gap-px bg-[color:var(--border)]"
+        style={{ gridTemplateColumns: `repeat(${statItems.length}, minmax(0, 1fr))` }}
+      >
+        {statItems.map(item => (
           <div
             key={item.label}
             className="flex flex-col items-center justify-center py-4 px-2 bg-surface2"

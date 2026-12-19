@@ -1,3 +1,5 @@
+> Contributors: read [design.md](design.md) for the current architecture, UI conventions, API limitations, and human/AI contribution workflow.
+
 # letterboxd-card-frontend
 
 The landing page for [letterboxd-card](https://github.com/AKRISHNASRIKAR/letterboxd-card-backend):
